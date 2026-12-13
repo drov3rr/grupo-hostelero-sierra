@@ -1,0 +1,41 @@
+{
+  "bytes_per_venue_day": {
+    "landing": 50195,
+    "raw": 4157,
+    "clean": 8337,
+    "lakehouse": 1867,
+    "curated": 224,
+    "warehouse": 8793
+  },
+  "scenarios": [
+    {
+      "venues": 40,
+      "storage_gb": 1.96,
+      "storage_usd_month_tiered": 0.03,
+      "storage_usd_month_all_hot": 0.14,
+      "compute_node_hours_month": 75,
+      "compute_usd_month": 72.0,
+      "storage_share_of_total_pct": 0.03
+    },
+    {
+      "venues": 400,
+      "storage_gb": 19.63,
+      "storage_usd_month_tiered": 0.25,
+      "storage_usd_month_all_hot": 1.38,
+      "compute_node_hours_month": 105,
+      "compute_usd_month": 100.8,
+      "storage_share_of_total_pct": 0.25
+    }
+  ],
+  "prices_usd": {
+    "S3 Standard (hot)": 0.023,
+    "S3 Standard-IA (warm)": 0.0125,
+    "S3 Glacier Deep Archive (archive)": 0.00099,
+    "EMR m5.4xlarge node-hour (EC2 + EMR)": 0.96
+  },
+  "sources": {
+    "S3 storage classes": "https://aws.amazon.com/s3/pricing/ (US East list prices: Standard $0.023, Standard-IA $0.0125, Deep Archive $0.00099 per GB-month)",
+    "EMR": "https://aws.github.io/aws-emr-best-practices/ (m5.4xlarge EC2 + EMR $0.960 per hour)",
+    "Retention": "C\u00f3digo de Comercio art. 30 and Ley General Tributaria: 6 years"
+  }
+}

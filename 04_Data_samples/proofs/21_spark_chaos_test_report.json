@@ -1,0 +1,60 @@
+{
+  "runs": [
+    {
+      "run": "1_baseline",
+      "checksum": "ab499adbf9d087dc",
+      "venue_days": 3640,
+      "total_net_sales": 21806582.14,
+      "seconds": 12.7,
+      "killed_map_tasks": 0,
+      "failed_reduce_tasks": 0
+    },
+    {
+      "run": "2_kill_3_map_workers",
+      "checksum": "ab499adbf9d087dc",
+      "venue_days": 3640,
+      "total_net_sales": 21806582.14,
+      "seconds": 8.4,
+      "killed_map_tasks": 3,
+      "failed_reduce_tasks": 0
+    },
+    {
+      "run": "3_fail_2_reduce_tasks",
+      "checksum": "ab499adbf9d087dc",
+      "venue_days": 3640,
+      "total_net_sales": 21806582.14,
+      "seconds": 6.8,
+      "killed_map_tasks": 0,
+      "failed_reduce_tasks": 2
+    },
+    {
+      "run": "4_both",
+      "checksum": "ab499adbf9d087dc",
+      "venue_days": 3640,
+      "total_net_sales": 21806582.14,
+      "seconds": 8.4,
+      "killed_map_tasks": 3,
+      "failed_reduce_tasks": 3
+    },
+    {
+      "run": "5_baseline_again",
+      "checksum": "ab499adbf9d087dc",
+      "venue_days": 3640,
+      "total_net_sales": 21806582.14,
+      "seconds": 6.1,
+      "killed_map_tasks": 0,
+      "failed_reduce_tasks": 0
+    }
+  ],
+  "all_checksums_identical": true,
+  "retry_storm": {
+    "files_before": 3858,
+    "files_after_storm": 7716,
+    "unique_contents_before": 3743,
+    "unique_contents_after": 3743,
+    "identical": true
+  },
+  "shuffles_in_plan": 3,
+  "task_attempts": 81,
+  "retried_tasks": 11
+}

@@ -1,0 +1,5 @@
+alert_type,alerts,without_incident
+waste,3,0
+waste_records_missing,50,0
+recipe_cost,35,0
+stock_variance,35,6

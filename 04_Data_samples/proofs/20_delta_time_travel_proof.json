@@ -1,0 +1,13 @@
+{
+  "commits": 601,
+  "report_snapshots_checked": 3640,
+  "report_mismatches": 0,
+  "final_rows": 3640,
+  "final_mismatches": 0,
+  "cdf_rows": 3916,
+  "cdf_change_types": {
+    "insert": 3640,
+    "update_preimage": 138,
+    "update_postimage": 138
+  }
+}

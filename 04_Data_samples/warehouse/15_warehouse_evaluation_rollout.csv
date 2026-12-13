@@ -1,0 +1,10 @@
+incident,rollout_group,system_received,venues,detected,avg_days_to_detect
+over_portioning,A,daily report,1,1,8.0
+over_portioning,B,monthly close,1,1,36.0
+seafood_price_increase,A,daily report,15,15,4.9
+seafood_price_increase,B,monthly close,15,15,37.0
+waste_spike,B,monthly close,3,3,29.0
+waste_under_recording,A,daily report,4,4,10.8
+waste_under_recording,B,monthly close,1,1,44.0
+waste_weekly_batch,A,daily report,1,1,2.0
+waste_weekly_batch,B,monthly close,1,0,

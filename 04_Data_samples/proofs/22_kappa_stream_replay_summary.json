@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "day": "2026-11-13",
+    "events": 27481,
+    "files": 32,
+    "batch_total_cents": 30071641,
+    "late_over_30min": 680
+  },
+  "runs": [
+    {
+      "run": "A_watermark_30min",
+      "watermark": "30 minutes",
+      "micro_batches": 32,
+      "seconds": 25.2,
+      "streamed_total_cents": 29652565,
+      "streamed_events": 27111,
+      "dropped_by_watermark": 273,
+      "max_state_rows": 200,
+      "matches_batch": false,
+      "missing_eur": 4190.76
+    },
+    {
+      "run": "B_replay_watermark_4h",
+      "watermark": "4 hours",
+      "micro_batches": 32,
+      "seconds": 16.4,
+      "streamed_total_cents": 30071641,
+      "streamed_events": 27481,
+      "dropped_by_watermark": 0,
+      "max_state_rows": 556,
+      "matches_batch": true,
+      "missing_eur": 0.0
+    },
+    {
+      "run": "C_replay_of_A",
+      "watermark": "30 minutes",
+      "micro_batches": 32,
+      "seconds": 15.7,
+      "streamed_total_cents": 29652565,
+      "streamed_events": 27111,
+      "dropped_by_watermark": 273,
+      "max_state_rows": 200,
+      "matches_batch": false,
+      "missing_eur": 4190.76
+    }
+  ]
+}

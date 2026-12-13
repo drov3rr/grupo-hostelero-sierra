@@ -1,0 +1,20 @@
+digraph A {
+  rankdir=LR; bgcolor="white"; nodesep=0.25; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#0F4761", fillcolor="white", penwidth=1.3];
+  edge [color="#8a8a8a", fontname="Helvetica", fontsize=8, fontcolor="#555555"];
+  subgraph cluster_src { label="Sources (simulated)"; fontname="Helvetica-Bold"; fontsize=10; color="#cccccc"; style=rounded;
+    pos1 [label="POS CajaFácil\n(; , tips apart)"]; pos2 [label="POS RestoPOS\n(tips inside)"]; pay [label="Card & cash takings"];
+    inv [label="Supplier invoices"]; waste [label="Waste records\n(from 1 Nov)"]; cnt [label="Weekly stock counts"]; }
+  contract [label="Data contracts\n+ MD5 registry", fillcolor="#fde9e0", color="#f47230"];
+  subgraph cluster_lake { label="Data Lake (Parquet) · PySpark"; fontname="Helvetica-Bold"; fontsize=10; color="#cccccc"; style=rounded;
+    raw [label="raw\nevery version"]; clean [label="clean\none definition of a sale\nofficial version"]; cur [label="curated\ndaily KPIs"]; }
+  delta [label="Lakehouse\nDelta table\nMERGE · time travel · CDF", fillcolor="#eaf2fc"];
+  wh [label="DuckDB warehouse\nstar schema · data quality\nalerts · evaluation", fillcolor="#eaf2fc"];
+  gov [label="Governance\ncatalogue · RLS · masking\naccess log"];
+  srch [label="Search index\n3 shards · BM25\nrefresh 6 h"];
+  stream [label="Structured Streaming\nwatermark · Kappa replay\n(Kafka in Docker)"];
+  app [label="Streamlit\n07:00 daily report\n+ Big Data lab", fillcolor="#0F4761", fontcolor="white"];
+  pos1 -> contract; pos2 -> contract; contract -> raw; pay -> clean [label="reconcile"]; raw -> clean; clean -> cur;
+  inv -> cur [label="prices"]; waste -> cur; clean -> delta [label="hourly MERGE"]; cur -> wh; cnt -> wh; delta -> app;
+  wh -> app; wh -> gov; gov -> app; wh -> srch; inv -> srch; srch -> app; pos2 -> stream [style=dashed]; pos1 -> stream [style=dashed]; stream -> app;
+}
