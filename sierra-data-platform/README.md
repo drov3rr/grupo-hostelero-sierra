@@ -108,7 +108,7 @@ conversions shifted arrival times by one hour → timestamps are stored without 
 | **Search index** – 35,185 documents (invoices, waste, products, contract incidents), inverted index in 3 shards, coordinator merging BM25 results, refresh every 6 h | M03–M04 search as a retrieval index | A duplicate invoice is in the warehouse at 11:00 but search finds it only after the 12:00 refresh: discovery, not truth |
 | **From report to decision** – tomorrow's prep plan per venue and ingredient (weighted same-weekday forecast + safety stock), level chosen on October, backtested on November | M01 from data to decisions | Safety stock chosen on October, tested on November: short on 16.8% of ingredient-days vs 25.7% for "last week + 10%", with about the same food left over (+2.5% kg); at the same shortage level, about 30% less food left over than the buffer rule |
 | **Cost & retention** – measured bytes per venue-day, lifecycle tiers, 6-year legal retention, AWS list prices | M02 storage cost, retention tiers | 6 years of data cost cents a month even at 400 venues; compute (~$72–101/month) is the real cost |
-| **Data tests + CI** – 15 end-to-end checks against the ground truth; a GitHub Actions workflow (`.github/workflows/ci.yml`) runs the whole platform and the tests on every push once the code is on GitHub | quality, governance | 15 / 15 pass |
+| **Data tests + CI** – 15 end-to-end checks against the ground truth; a GitHub Actions workflow (`.github/workflows/ci.yml`) runs the whole platform and the tests on every push (included; it runs when this folder is its own repository) | quality, governance | 15 / 15 pass |
 | **Real cluster + Kafka (Docker)** – Spark master + 2 workers, stop a worker mid-job; Kafka producer and Spark streaming from Kafka | M04, M06 | Run on 12 Dec 2026: a worker stopped mid-job, Spark re-ran its tasks on the other one and gave the same checksum; Kafka → Spark stream verified – see `docker/README.md` |
 
 ## How to run it (Mac)
@@ -145,9 +145,8 @@ src/search_index.py     sharded inverted index (BM25) with refresh lag
 src/forecast_prep.py    next-day prep plan and backtest
 src/cost_model.py       storage tiers, retention, compute cost
 tests/                  end-to-end data tests (pytest)
-.github/workflows/      CI: run everything + tests on each push
+.github/workflows/      CI workflow: runs everything + tests on each push when this folder is its own repository
 docker/                 Spark cluster + Kafka (docker compose)
-docs/DEMO.md            a 10-minute live demo script
 docs/demo_video.mp4     3-minute captioned demo video
 docs/Final_Project_Report_Grupo_Hostelero_Sierra.docx   the written report
 run_all.py              runs everything
