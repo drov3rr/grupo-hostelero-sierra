@@ -1,0 +1,57 @@
+# A real (small) Spark cluster + Kafka on your laptop.
+#   docker compose up -d --build
+#   Spark master UI: http://localhost:8080      Kafka from the Mac: localhost:29092
+# The project folder is mounted at /app in every container, so all nodes see the same data
+# (a shared file system, like HDFS or S3 in production).
+x-spark: &spark
+  build: .
+  image: sierra-spark:4.3.0
+  volumes:
+    - ..:/app
+  networks: [sierra]
+
+services:
+  spark-master:
+    <<: *spark
+    container_name: spark-master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    ports: ["8080:8080", "7077:7077"]
+
+  spark-worker-1:
+    <<: *spark
+    container_name: spark-worker-1
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    environment: {SPARK_WORKER_CORES: "2", SPARK_WORKER_MEMORY: "2g"}
+    ports: ["8081:8081"]
+    depends_on: [spark-master]
+
+  spark-worker-2:
+    <<: *spark
+    container_name: spark-worker-2
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    environment: {SPARK_WORKER_CORES: "2", SPARK_WORKER_MEMORY: "2g"}
+    ports: ["8082:8081"]
+    depends_on: [spark-master]
+
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: kafka
+    ports: ["29092:29092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+    networks: [sierra]
+
+networks:
+  sierra: {}
