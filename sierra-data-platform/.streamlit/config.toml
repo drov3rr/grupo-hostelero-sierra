@@ -1,2 +1,32 @@
 [browser]
 gatherUsageStats = false
+
+[server]
+# serves app/static (the bundled Libre Franklin font, so the app looks the same offline)
+enableStaticServing = true
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "dark"
+primaryColor = "#ef4a36"
+backgroundColor = "#121110"
+secondaryBackgroundColor = "#1f1c1a"
+textColor = "#f1ece4"
+font = "Libre Franklin, sans-serif"
+baseRadius = "0.75rem"
+borderColor = "#2e2a26"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Libre Franklin"
+url = "app/static/LibreFranklin.woff2"
+style = "normal"
+weight = "300 900"
+
+[[theme.fontFaces]]
+family = "Libre Franklin"
+url = "app/static/LibreFranklin-Italic.woff2"
+style = "italic"
+weight = "300 900"

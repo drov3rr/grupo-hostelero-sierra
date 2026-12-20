@@ -1,0 +1,3 @@
+Libre Franklin (variable, latin subset) – Copyright 2015 The Libre Franklin Project Authors.
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Bundled so the app keeps its typography without an internet connection.

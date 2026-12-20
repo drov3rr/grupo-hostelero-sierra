@@ -11,12 +11,16 @@ import streamlit as st
 import config as C
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
-BLUE, ORANGE, GREY, INK2 = "#257de0", "#f47230", "#8a8a8a", "#666666"
-GOOD, CRIT, WARN = "#0aac23", "#dc3c3d", "#fbb315"
+import theme
+
+BLUE, ORANGE, GREY, INK2 = theme.CHART_BLUE, theme.CHART_ORANGE, theme.CHART_GREY, theme.CHART_INK2
+GOOD, CRIT, WARN = theme.CHART_GOOD, theme.CHART_CRIT, theme.CHART_WARN
+_PAGE = {}
 
 
-def module(tag):
-    st.caption(f"Course link · {tag}")
+def _hero(title, tag):
+    """Page header with the same title and course link as before (see theme.hero)."""
+    theme.hero(_PAGE["page"], "Big Data lab", _PAGE["number"], _PAGE["total"], title=title, course=tag)
 
 
 @st.cache_data
@@ -33,8 +37,7 @@ def _pq(path):
 def time_machine(con, q, venues, labels):
     from deltalake import DeltaTable
     import lakehouse_delta as L
-    st.header("Time machine · Delta Lake")
-    module("Module 02 – lakehouse table formats (Delta, Iceberg), ACID · Module 03 – late corrections")
+    _hero("Time machine · Delta Lake", "Module 02 – lakehouse table formats (Delta, Iceberg), ACID · Module 03 – late corrections")
     proof = _json(L.LAKEHOUSE / "proof.json")
     a, b, c, d = st.columns(4)
     a.metric("Atomic commits (hourly MERGE runs)", proof["commits"])
@@ -106,8 +109,7 @@ def time_machine(con, q, venues, labels):
 # --------------------------------------------------------------------------------------
 def lineage_page(con, q, venues, labels):
     import lineage
-    st.header("Where does this number come from?")
-    module("Module 01 – metadata and lineage: when a dashboard number is questioned, trace it back")
+    _hero("Where does this number come from?", "Module 01 – metadata and lineage: when a dashboard number is questioned, trace it back")
     c1, c2 = st.columns([2, 1])
     vid = c1.selectbox("Venue", venues.venue_id, format_func=labels.get, key="ln_v")
     day = c2.date_input("Business date", date(2026, 11, 25), min_value=C.START, max_value=C.END, key="ln_d")
@@ -126,8 +128,7 @@ def lineage_page(con, q, venues, labels):
 # --------------------------------------------------------------------------------------
 def contracts_page(con, q, venues, labels):
     import contracts
-    st.header("Data contracts")
-    module("Module 03 – an event contract protects meaning · Module 01 – data quality")
+    _hero("Data contracts", "Module 03 – an event contract protects meaning · Module 01 – data quality")
     reg = q("SELECT * FROM file_registry")
     a, b, c = st.columns(3)
     a.metric("POS files checked", len(reg))
@@ -150,8 +151,7 @@ def contracts_page(con, q, venues, labels):
 
 # --------------------------------------------------------------------------------------
 def kappa_page(con, q, venues, labels):
-    st.header("Live stream · Kappa architecture")
-    module("Module 03 – Lambda vs Kappa, one path with replay · Module 06 – Kafka + Spark, Structured Streaming")
+    _hero("Live stream · Kappa architecture", "Module 03 – Lambda vs Kappa, one path with replay · Module 06 – Kafka + Spark, Structured Streaming")
     out = C.DATA / "streaming"
     s = _json(out / "summary.json")
     st.markdown(f"Friday **{s['meta']['day']}** replayed as a stream: **{s['meta']['events']:,} ticket events** in "
@@ -195,8 +195,7 @@ def kappa_page(con, q, venues, labels):
 
 # --------------------------------------------------------------------------------------
 def chaos_page(con, q, venues, labels):
-    st.header("Chaos test · break Spark on purpose")
-    module("Module 06 – tasks, partitions, shuffle boundaries, executor failure and retries")
+    _hero("Chaos test · break Spark on purpose", "Module 06 – tasks, partitions, shuffle boundaries, executor failure and retries")
     r = _json(C.DATA / "chaos" / "chaos_report.json")
     a, b, c = st.columns(3)
     a.metric("Runs with identical checksum", f"{len(r['runs'])} / {len(r['runs'])}" if r["all_checksums_identical"] else "NO")
@@ -208,12 +207,12 @@ def chaos_page(con, q, venues, labels):
     att["task"] = att.phase + " " + att.partition.astype(str)
     att["row"] = att.run + "  · attempt " + att.attempt.astype(str)
     order = sorted(att.task.unique(), key=lambda t: (t.split()[0] != "map", int(t.split()[1])))
-    grid = alt.Chart(att).mark_rect(stroke="white", strokeWidth=2).encode(
+    grid = alt.Chart(att).mark_rect(stroke=theme.BG, strokeWidth=2, cornerRadius=3).encode(
         x=alt.X("task:N", title="Task (map = before the shuffle, reduce = after)", sort=order,
                 axis=alt.Axis(labelAngle=0)),
         y=alt.Y("row:N", title=None, axis=alt.Axis(labelLimit=260)),
         color=alt.Color("result:N", scale=alt.Scale(domain=["ok", "killed", "error", "retried ok"],
-                                                     range=["#e6ebf0", CRIT, WARN, GOOD]),
+                                                     range=[theme.CHART_EMPTY, CRIT, WARN, GOOD]),
                         legend=alt.Legend(title=None, orient="top")),
         tooltip=["run", "phase", "partition", "attempt", "outcome"])
     st.altair_chart(grid.properties(height=330), use_container_width=True)
@@ -230,8 +229,7 @@ def chaos_page(con, q, venues, labels):
 # --------------------------------------------------------------------------------------
 def distributed_page(con, q, venues, labels):
     from distributed_lab import Cluster
-    st.header("Distributed lab · shards, replicas, CAP")
-    module("Module 04 – sharding and replication, replica lag, ACID vs CAP, behaviour during a partition")
+    _hero("Distributed lab · shards, replicas, CAP", "Module 04 – sharding and replication, replica lag, ACID vs CAP, behaviour during a partition")
     d = C.DATA / "distributed"
     st.subheader("A. Which shard key?")
     keys = _pq(d / "shard_keys.parquet")
@@ -273,8 +271,7 @@ def distributed_page(con, q, venues, labels):
 
 # --------------------------------------------------------------------------------------
 def fraud_page(con, q, venues, labels):
-    st.header("Fraud graph")
-    module("Module 02 – graph stores: nodes, relationships, properties")
+    _hero("Fraud graph", "Module 02 – graph stores: nodes, relationships, properties")
     d = C.DATA / "fraud"
     s = _json(d / "summary.json")
     a0, a, b, c = st.columns(4)
@@ -306,8 +303,7 @@ def fraud_page(con, q, venues, labels):
 
 # --------------------------------------------------------------------------------------
 def scale_page(con, q, venues, labels):
-    st.header("Scale test · why this is a Big Data problem")
-    module("Module 01 – volume · Module 06 – partitions and resources")
+    _hero("Scale test · why this is a Big Data problem", "Module 01 – volume · Module 06 – partitions and resources")
     path = C.DATA / "benchmark" / "results.json"
     if not path.exists():
         st.warning("The scale test has not been run on this machine yet. Run `python run_all.py --with-benchmark` "
@@ -319,7 +315,7 @@ def scale_page(con, q, venues, labels):
     st.dataframe(r[["million_lines", "engine", "parquet_mb", "status", "seconds", "peak_gb"]],
                  hide_index=True, use_container_width=True)
     ok = r[r.status == "ok"]
-    color = alt.Color("engine:N", scale=alt.Scale(domain=["pandas", "duckdb", "spark"], range=[ORANGE, "#00b894", BLUE]),
+    color = alt.Color("engine:N", scale=alt.Scale(domain=["pandas", "duckdb", "spark"], range=[ORANGE, theme.TEAL, BLUE]),
                       legend=alt.Legend(title=None, orient="top"))
     base = alt.Chart(ok).encode(x=alt.X("million_lines:Q", title="Million ticket lines"), color=color)
     c1, c2 = st.columns(2)
@@ -334,7 +330,8 @@ def scale_page(con, q, venues, labels):
                "and survive a failed one (see the chaos test). The right tool depends on the scale.")
 
 
-def render(page, con, q, venues, labels):
+def render(page, con, q, venues, labels, number=1, total=12):
+    _PAGE.update(page=page, number=number, total=total)
     if page in ("Governance & security", "Search index", "Prep plan (forecast)", "Cost & retention"):
         return render_more(page, con, q, venues, labels)
     {"Time machine (Delta Lake)": time_machine, "Where does this number come from?": lineage_page,
@@ -347,8 +344,7 @@ def render(page, con, q, venues, labels):
 def governance_page(con, q, venues, labels):
     import duckdb
     import governance as G
-    st.header("Governance & security")
-    module("Module 02 – governance: owners, classifications, access, lineage, retention")
+    _hero("Governance & security", "Module 02 – governance: owners, classifications, access, lineage, retention")
     st.subheader("Data catalogue")
     st.dataframe(q("SELECT * FROM data_catalog"), hide_index=True, use_container_width=True)
     st.subheader("Same question, different role")
@@ -383,8 +379,7 @@ def governance_page(con, q, venues, labels):
 # --------------------------------------------------------------------------------------
 def search_page(con, q, venues, labels):
     import search_index as S
-    st.header("Search index")
-    module("Modules 03–04 – search as a retrieval index: discovery, not business truth · shards and a coordinator")
+    _hero("Search index", "Modules 03–04 – search as a retrieval index: discovery, not business truth · shards and a coordinator")
     meta = _json(S.OUT / "meta.json")
     a, b, c = st.columns(3)
     a.metric("Documents", f"{meta['documents']:,}")
@@ -410,8 +405,7 @@ def search_page(con, q, venues, labels):
 
 # --------------------------------------------------------------------------------------
 def forecast_page(con, q, venues, labels):
-    st.header("From report to decision · tomorrow's prep plan")
-    module("Module 01 – from a business problem to a decision")
+    _hero("From report to decision · tomorrow's prep plan", "Module 01 – from a business problem to a decision")
     d = C.DATA / "forecast"
     s = _json(d / "summary.json")
     best, ref = s["best_forecast"], s["reference"]
@@ -444,8 +438,7 @@ def forecast_page(con, q, venues, labels):
 
 # --------------------------------------------------------------------------------------
 def cost_page(con, q, venues, labels):
-    st.header("Cost & retention")
-    module("Module 02 – storage cost, retention tiers, partitioning and compression")
+    _hero("Cost & retention", "Module 02 – storage cost, retention tiers, partitioning and compression")
     m = _json(C.DATA / "cost_model.json")
     sc = pd.DataFrame(m["scenarios"])
     st.dataframe(sc, hide_index=True, use_container_width=True)
@@ -454,7 +447,7 @@ def cost_page(con, q, venues, labels):
         y=alt.Y("zone:N", title=None), x=alt.X("gb:Q", title="GB held after 6 years (400 venues)"),
         color=alt.Color("tier:N", scale=alt.Scale(domain=["S3 Standard (hot)", "S3 Standard-IA (warm)",
                                                            "S3 Glacier Deep Archive (archive)"],
-                                                   range=[BLUE, "#00b894", ORANGE]),
+                                                   range=[BLUE, theme.TEAL, ORANGE]),
                         legend=alt.Legend(title=None, orient="top", labelLimit=260)),
         tooltip=["zone", "tier", alt.Tooltip("gb:Q", format=".2f"), alt.Tooltip("usd_month:Q", format=".3f")])
     st.altair_chart(bars.properties(height=300), use_container_width=True)
